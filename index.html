@@ -171,8 +171,36 @@ async function mergeFiles(fileParts, namePrefix) {
         const buffer = await fetchWithCache(`${namePrefix}.part${i+1}`, fileParts[i]);
         buffers.push(buffer);
     }
-    const mergedBlob = new Blob(buffers);
-    return URL.createObjectURL(mergedBlob);
+   let mergedBlob = new Blob(buffers);
+
+if (namePrefix === "index.data") {
+    const response = await fetch(
+        new URL("./models/particle.txd", window.location.href)
+    );
+
+    if (!response.ok) {
+        throw new Error("Texture download failed");
+    }
+
+    const replacement = await response.arrayBuffer();
+
+    if (
+        replacement.byteLength === 2668072 &&
+        mergedBlob.size === 135355111
+    ) {
+        mergedBlob = new Blob([
+            mergedBlob.slice(0, 122360198),
+            replacement,
+            mergedBlob.slice(125028270)
+        ]);
+
+        console.log("Particle texture replaced successfully");
+    } else {
+        console.warn("Size mismatch. Using original data.");
+    }
+}
+
+return URL.createObjectURL(mergedBlob);
 }
 
 // Generate part URLs
