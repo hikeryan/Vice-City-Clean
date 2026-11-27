@@ -199,6 +199,10 @@ Promise.all([
 ]).then(([indexdataurl, EMOTIONadfurl, ESPANTadfurl, FEVERadfurl, FLASHadfurl, KCHATadfurl, VCPRadfurl, VROCKadfurl, WAVEadfurl, WILDadfurl]) => {
     
     // Override fetch to use cached URLs
+  const particleURL = new URL(
+    "./models/particle.txd",
+    window.location.href
+).href;
     const originalFetch = window.fetch;
     window.fetch = async function(input, init) {
         let urlString = input instanceof Request ? input.url : String(input);
@@ -213,8 +217,11 @@ Promise.all([
         else if (urlString.toLowerCase().includes("VROCK.adf".toLowerCase())) input = VROCKadfurl;
         else if (urlString.toLowerCase().includes("WAVE.adf".toLowerCase())) input = WAVEadfurl;
         else if (urlString.toLowerCase().includes("WILD.adf".toLowerCase())) input = WILDadfurl;
-
-        return originalFetch(input.toLowerCase(), init);
+        
+       if (/particle\.txd$/i.test(urlString)) {
+    return originalFetch(particleURL, init);
+}
+return originalFetch(input.toLowerCase(), init);
     };
 
     // Similarly override XHR
